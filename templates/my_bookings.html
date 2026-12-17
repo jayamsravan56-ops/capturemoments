@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings Dashboard — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Client Bookings Dashboard</span>
+        <h1 class="fw-bold mb-1">My Bookings (Photographer &amp; Architecture)</h1>
+        <p class="text-muted mb-0">Track both your Photography sessions and Architecture project reservations.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('booking') }}" class="btn btn-gold">
+          <i class="bi bi-camera me-1"></i>Book Photographer
+        </a>
+        <a href="{{ url_for('booking_architecture') }}" class="btn btn-dark-cm">
+          <i class="bi bi-building me-1"></i>Book Architecture
+        </a>
+      </div>
+    </div>
+
+    <!-- Client KPI Summary -->
+    <div class="row g-3 mb-4">
+      <div class="col-4">
+        <div class="stat-card">
+          <div class="stat-label">Total Bookings</div>
+          <div class="stat-value">{{ bookings|length }}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="stat-card">
+          <div class="stat-label">Photographer Sessions</div>
+          <div class="stat-value">{{ photo_bookings|length }}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="stat-card">
+          <div class="stat-label">Architecture Projects</div>
+          <div class="stat-value">{{ arch_bookings|length }}</div>
+        </div>
+      </div>
+    </div>
+
+    {% if bookings %}
+      <!-- Photography Bookings Section -->
+      <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0"><span class="badge bg-warning text-dark me-2">Photography</span>Photographer Bookings ({{ photo_bookings|length }})</h4>
+          <a href="{{ url_for('booking') }}" class="btn btn-sm btn-outline-dark">+ New Photographer Booking</a>
+        </div>
+        {% if photo_bookings %}
+          <div class="row g-4">
+            {% for b in photo_bookings %}
+              <div class="col-lg-6">
+                <div class="cm-card p-4 h-100 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                      <span class="small text-muted fw-semibold">Booking ID: {{ b.booking_id }}</span>
+                      <h5 class="fw-bold mb-0">{{ b.photographer_name }}</h5>
+                    </div>
+                    <span class="status-badge status-{{ b.status }}">{{ b.status }}</span>
+                  </div>
+                  <div class="row g-2 small text-secondary mb-3">
+                    <div class="col-6"><i class="bi bi-camera me-1 text-warning"></i><strong>Type:</strong> {{ b.event_type }}</div>
+                    <div class="col-6"><i class="bi bi-box-seam me-1 text-warning"></i><strong>Package:</strong> {{ b.package_name }}</div>
+                    <div class="col-6"><i class="bi bi-calendar-event me-1 text-warning"></i><strong>Date:</strong> {{ b.event_date }}</div>
+                    <div class="col-6"><i class="bi bi-clock me-1 text-warning"></i><strong>Slot:</strong> {{ b.time_slot }}</div>
+                    <div class="col-12"><i class="bi bi-geo-alt me-1 text-warning"></i><strong>Location:</strong> {{ b.event_location }}</div>
+                    {% if b.notes %}
+                      <div class="col-12"><i class="bi bi-chat-left-text me-1 text-warning"></i><strong>Details:</strong> {{ b.notes }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                    <div>
+                      <span class="small text-muted d-block">Total Price</span>
+                      <strong class="fs-5">&#8377;{{ b.total_price|inr }}</strong>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <a href="{{ url_for('photographer_details', photographer_id=b.photographer_id) }}" class="btn btn-outline-dark btn-sm rounded-3">View Profile</a>
+                      {% if b.status in ['Pending', 'Confirmed'] %}
+                        <form method="post" action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}" onsubmit="return confirm('Cancel booking {{ b.booking_id }} and release this slot?');">
+                          <button type="submit" class="btn btn-outline-danger btn-sm rounded-3">Cancel</button>
+                        </form>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="cm-card p-4 text-muted small">No photographer session bookings yet. <a href="{{ url_for('booking') }}">Book a photographer &rarr;</a></div>
+        {% endif %}
+      </div>
+
+      <!-- Architecture Bookings Section -->
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0"><span class="badge bg-dark text-warning me-2">Architecture</span>Architecture Bookings ({{ arch_bookings|length }})</h4>
+          <a href="{{ url_for('booking_architecture') }}" class="btn btn-sm btn-outline-dark">+ New Architecture Booking</a>
+        </div>
+        {% if arch_bookings %}
+          <div class="row g-4">
+            {% for b in arch_bookings %}
+              <div class="col-lg-6">
+                <div class="cm-card p-4 h-100 d-flex flex-column border-dark border-opacity-25">
+                  <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                      <span class="small text-muted fw-semibold">Booking ID: {{ b.booking_id }}</span>
+                      <h5 class="fw-bold mb-0">{{ b.photographer_name }}</h5>
+                    </div>
+                    <span class="status-badge status-{{ b.status }}">{{ b.status }}</span>
+                  </div>
+                  <div class="row g-2 small text-secondary mb-3">
+                    <div class="col-6"><i class="bi bi-building me-1 text-warning"></i><strong>Property:</strong> {{ b.event_type }}</div>
+                    <div class="col-6"><i class="bi bi-box-seam me-1 text-warning"></i><strong>Package:</strong> {{ b.package_name }}</div>
+                    <div class="col-6"><i class="bi bi-calendar-event me-1 text-warning"></i><strong>Date:</strong> {{ b.event_date }}</div>
+                    <div class="col-6"><i class="bi bi-clock me-1 text-warning"></i><strong>Slot:</strong> {{ b.time_slot }}</div>
+                    <div class="col-12"><i class="bi bi-geo-alt me-1 text-warning"></i><strong>Site:</strong> {{ b.event_location }}</div>
+                    {% if b.notes %}
+                      <div class="col-12"><i class="bi bi-chat-left-text me-1 text-warning"></i><strong>Details:</strong> {{ b.notes }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                    <div>
+                      <span class="small text-muted d-block">Total Price</span>
+                      <strong class="fs-5">&#8377;{{ b.total_price|inr }}</strong>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <a href="{{ url_for('photographer_details', photographer_id=b.photographer_id) }}" class="btn btn-outline-dark btn-sm rounded-3">View Specialist</a>
+                      {% if b.status in ['Pending', 'Confirmed'] %}
+                        <form method="post" action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}" onsubmit="return confirm('Cancel booking {{ b.booking_id }} and release this slot?');">
+                          <button type="submit" class="btn btn-outline-danger btn-sm rounded-3">Cancel</button>
+                        </form>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="cm-card p-4 text-muted small">No architecture bookings yet. <a href="{{ url_for('booking_architecture') }}">Book an architecture shoot &rarr;</a></div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="cm-card p-5 text-center">
+        <i class="bi bi-calendar2-x display-4 text-muted mb-3"></i>
+        <h4>No Reservations Yet</h4>
+        <p class="text-muted">Explore our curated photographers or architecture specialists and schedule your first session today.</p>
+        <div class="d-flex justify-content-center gap-2">
+          <a href="{{ url_for('photographers') }}" class="btn btn-gold">Browse Photographers</a>
+          <a href="{{ url_for('architecture') }}" class="btn btn-dark-cm">Browse Architecture</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

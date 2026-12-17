@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="gLadies" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3c1528"/>
+      <stop offset="55%" stop-color="#7c2848"/>
+      <stop offset="100%" stop-color="#c98249"/>
+    </linearGradient>
+    <radialGradient id="gGlowL" cx="50%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#ffe1b0" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#3c1528" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#gLadies)"/>
+  <rect width="800" height="560" fill="url(#gGlowL)"/>
+  <circle cx="400" cy="235" r="132" fill="none" stroke="#f7d59c" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="400" cy="235" r="92" fill="none" stroke="#f7d59c" stroke-opacity="0.7" stroke-width="2"/>
+  <path d="M400 165 C430 205 430 265 400 305 C370 265 370 205 400 165 Z" fill="#f7d59c" fill-opacity="0.78"/>
+  <path d="M330 235 C370 205 430 205 470 235 C430 265 370 265 330 235 Z" fill="#f7d59c" fill-opacity="0.42"/>
+  <text x="400" y="458" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#fff5ea" letter-spacing="4">LADIES SPECIAL &amp; BRIDAL</text>
+</svg>

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Concierge Desk</span>
+        <h1 class="fw-bold mb-3">Get in Touch</h1>
+        <p class="text-muted mb-4">
+          Have questions about multi-day bookings, enterprise photography partnerships, or your upcoming session? Reach out to our team.
+        </p>
+
+        <div class="cm-card p-4 mb-3">
+          <div class="d-flex gap-3 mb-3">
+            <span class="category-icon mb-0"><i class="bi bi-geo-alt"></i></span>
+            <div>
+              <h6 class="fw-bold mb-1">Headquarters Studio</h6>
+              <p class="small text-muted mb-0">Road No. 36, Jubilee Hills<br>Hyderabad, Telangana 500033, India</p>
+            </div>
+          </div>
+          <div class="d-flex gap-3 mb-3">
+            <span class="category-icon mb-0"><i class="bi bi-telephone"></i></span>
+            <div>
+              <h6 class="fw-bold mb-1">Phone Support</h6>
+              <p class="small text-muted mb-0">+91 98480 44200<br>Mon&ndash;Sat, 9:00 AM &ndash; 7:00 PM IST</p>
+            </div>
+          </div>
+          <div class="d-flex gap-3">
+            <span class="category-icon mb-0"><i class="bi bi-envelope"></i></span>
+            <div>
+              <h6 class="fw-bold mb-1">Email Concierge</h6>
+              <p class="small text-muted mb-0">concierge@capturemoments.com</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="cm-card p-4 p-lg-5">
+          <h4 class="fw-bold mb-3">Send Us a Message</h4>
+          <form method="post" action="{{ url_for('contact') }}" class="needs-validation" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="contactName" class="form-label small fw-semibold">Your Name</label>
+                <input type="text" id="contactName" name="name" class="form-control" value="{{ form_data.get('name', current_user.full_name if current_user else '') }}" required>
+              </div>
+              <div class="col-md-6">
+                <label for="contactEmail" class="form-label small fw-semibold">Email Address</label>
+                <input type="email" id="contactEmail" name="email" class="form-control" value="{{ form_data.get('email', current_user.email if current_user else '') }}" required>
+              </div>
+              <div class="col-12">
+                <label for="contactSubject" class="form-label small fw-semibold">Subject</label>
+                <input type="text" id="contactSubject" name="subject" class="form-control" value="{{ form_data.get('subject', '') }}" placeholder="Booking inquiry, corporate event, etc." required>
+              </div>
+              <div class="col-12">
+                <label for="contactMessage" class="form-label small fw-semibold">Message</label>
+                <textarea id="contactMessage" name="message" rows="5" class="form-control" minlength="10" placeholder="Tell us about your event date, location, and vision..." required>{{ form_data.get('message', '') }}</textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-gold px-4 py-2">
+                  <i class="bi bi-send me-2"></i>Send Message
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

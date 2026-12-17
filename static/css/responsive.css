@@ -1,0 +1,37 @@
+/* ============================================================================
+   CaptureMoments - Responsive Overrides
+   ============================================================================ */
+
+@media (max-width: 991.98px) {
+  .hero-section {
+    padding: 3rem 0 2.75rem;
+  }
+
+  .hero-image-frame {
+    margin-top: 2rem;
+  }
+
+  .dashboard-header {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .mode-ribbon .container {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.35rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem;
+  }
+
+  .photographer-thumb {
+    height: 195px;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+  }
+}

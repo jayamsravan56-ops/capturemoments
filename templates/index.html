@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block title %}CaptureMoments — Book Verified Professional Photographers{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="hero-eyebrow mb-3">
+          <i class="bi bi-stars"></i> Cloud-Powered Photographer Reservations
+        </span>
+        <h1 class="display-4 fw-bold mb-3">
+          Preserve Every Milestone With <span style="color: #e8be66;">Master Photographers</span>
+        </h1>
+        <p class="lead text-light opacity-75 mb-4">
+          Browse vetted editorial, wedding, portrait, and commercial photographers. Check live calendar slots, compare packages, and confirm your booking in minutes.
+        </p>
+
+        <!-- Search Form -->
+        <form action="{{ url_for('photographers') }}" method="get" class="hero-search-card mb-4">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-4">
+              <label for="heroSearch" class="visually-hidden">Search photographers</label>
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-search"></i></span>
+                <input type="text" id="heroSearch" name="q" class="form-control border-start-0" placeholder="Name or style...">
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label for="heroCity" class="visually-hidden">City</label>
+              <select id="heroCity" name="location" class="form-select">
+                <option value="">All Cities (AP &amp; TG)</option>
+                {% for loc in locations %}
+                  <option value="{{ loc }}">{{ loc }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="heroCategory" class="visually-hidden">Category</label>
+              <select id="heroCategory" name="category" class="form-select">
+                <option value="All">All Categories</option>
+                {% for cat in categories %}
+                  <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2 d-grid">
+              <button type="submit" class="btn btn-gold">Find</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Dual Quick Actions on Home (Photography + Architecture + Logins) -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <a href="{{ url_for('booking') }}" class="btn btn-gold btn-sm px-3">
+            <i class="bi bi-camera me-1"></i>Book Photographer
+          </a>
+          <a href="{{ url_for('booking_architecture') }}" class="btn btn-warning text-dark fw-bold btn-sm px-3 rounded-3">
+            <i class="bi bi-building me-1"></i>Book Architecture
+          </a>
+          <a href="{{ url_for('photographers') }}" class="btn btn-outline-light btn-sm px-3 rounded-3">
+            Browse Photographers
+          </a>
+          <a href="{{ url_for('architecture') }}" class="btn btn-outline-light btn-sm px-3 rounded-3">
+            Browse Architecture
+          </a>
+          {% if not current_user %}
+            <a href="{{ url_for('login') }}" class="btn btn-outline-warning btn-sm px-3 rounded-3">Client Login</a>
+            <a href="{{ url_for('admin_login') }}" class="btn btn-dark border border-warning btn-sm px-3 rounded-3 text-warning">Admin Login</a>
+          {% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap gap-4 text-light opacity-75 small">
+          <span><i class="bi bi-camera me-1 text-warning"></i>{{ total_photographers }} Curated Photographers</span>
+          <span><i class="bi bi-calendar2-check me-1 text-warning"></i>Conflict-Free Slot Locking</span>
+          <span><i class="bi bi-bell me-1 text-warning"></i>Automated Notifications</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-image-frame position-relative">
+          <img src="{{ url_for('static', filename='images/real/hero.jpg') }}" alt="CaptureMoments Editorial Photography" class="img-fluid w-100" style="height: 410px; object-fit: cover; object-position: center 20%;">
+          <div class="position-absolute bottom-0 start-0 end-0 p-3" style="background: linear-gradient(transparent, rgba(12,14,18,0.88));">
+            <div class="d-flex justify-content-between align-items-center text-white">
+              <div>
+                <div class="small text-warning fw-semibold">CURATED STUDIO NETWORK</div>
+                <div class="fw-semibold">Golden Hour &amp; Studio Sessions Available</div>
+              </div>
+              <a href="{{ url_for('photographers') }}" class="btn btn-sm btn-gold">Explore All</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if vip_photographer %}
+<!-- Personal Special Dual-Talent VIP Showcase (Both Photography & Architecture) -->
+<section class="py-5 border-bottom" style="background: linear-gradient(135deg, #12151c 0%, #231e18 100%); color: #ffffff;">
+  <div class="container">
+    <div class="cm-card border-0 p-4 p-lg-5" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(200,155,60,0.45) !important; color: #ffffff;">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-4 text-center">
+          <img src="{{ vip_photographer|face_url }}" alt="{{ vip_photographer.name }}" class="img-fluid rounded-4 shadow-lg border border-warning border-2" style="height: 310px; width: 100%; object-fit: cover; object-position: center 20%;">
+        </div>
+        <div class="col-lg-8">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="badge bg-warning text-dark fw-bold px-3 py-2"><i class="bi bi-gem me-1"></i>PERSONAL SPECIAL DUAL TALENT</span>
+            <span class="badge bg-light text-dark"><i class="bi bi-camera me-1"></i>Photographer + <i class="bi bi-building ms-1 me-1"></i>Architecture</span>
+            <span class="badge bg-dark border border-warning text-warning"><i class="bi bi-star-fill me-1"></i>{{ vip_photographer.rating }} ({{ vip_photographer.review_count }} reviews)</span>
+          </div>
+          <h2 class="display-6 fw-bold mb-2 text-white">{{ vip_photographer.name }}</h2>
+          <div class="d-flex flex-wrap gap-3 small text-light opacity-75 mb-3">
+            <span><i class="bi bi-house-door text-warning me-1"></i>Home Base: {{ vip_photographer.location }}</span>
+            <span><i class="bi bi-award text-warning me-1"></i>Experience: {{ vip_photographer.experience_years }} Years</span>
+            <span><i class="bi bi-clock text-warning me-1"></i>1 Hour Rate: <strong class="text-warning">&#8377;{{ vip_photographer.base_price|inr }} / Hour</strong></span>
+          </div>
+          <p class="text-light opacity-75 mb-4"><strong>Bio:</strong> {{ vip_photographer.bio }}</p>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top border-secondary border-opacity-50">
+            <div>
+              <span class="small text-warning d-block text-uppercase fw-semibold">Exclusive Hourly Rate</span>
+              <span class="fs-2 fw-bold text-white">&#8377;{{ vip_photographer.base_price|inr }} <span class="fs-6 fw-normal text-warning">/ 1 Hour</span></span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{{ url_for('photographer_details', photographer_id=vip_photographer.photographer_id) }}" class="btn btn-outline-light rounded-3">View VIP Profile</a>
+              <a href="{{ url_for('booking', photographer_id=vip_photographer.photographer_id) }}" class="btn btn-gold"><i class="bi bi-camera me-1"></i>Book Photography</a>
+              <a href="{{ url_for('booking_architecture', photographer_id=vip_photographer.photographer_id) }}" class="btn btn-warning text-dark fw-bold rounded-3"><i class="bi bi-building me-1"></i>Book Architecture</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Photography Categories -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+      <div>
+        <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Specializations</span>
+        <h2 class="fw-bold mb-0">Photography Categories</h2>
+      </div>
+      <a href="{{ url_for('photographers') }}" class="btn btn-outline-gold btn-sm mt-2 mt-md-0">Browse All Categories</a>
+    </div>
+
+    {% set icon_map = {
+      'Wedding': 'bi-heart',
+      'Portrait': 'bi-person-bounding-box',
+      'Commercial': 'bi-briefcase',
+      'Event': 'bi-music-note-beamed',
+      'Fashion': 'bi-stars',
+      'Wildlife & Nature': 'bi-tree',
+      'Architecture': 'bi-building',
+      'Maternity & Family': 'bi-people',
+      'Beach Shoot': 'bi-sun',
+      'Ladies Special': 'bi-flower1'
+    } %}
+
+    <div class="row g-3">
+      {% for cat in categories %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <a href="{{ url_for('photographers', category=cat) }}" class="category-tile h-100">
+            <div class="category-icon">
+              <i class="bi {{ icon_map.get(cat, 'bi-camera') }}"></i>
+            </div>
+            <h6 class="fw-bold mb-1">{{ cat }}</h6>
+            <span class="small text-muted">{{ category_counts.get(cat, 0) }} Photographers</span>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Browse by AP & Telangana Cities -->
+    <div class="cm-card p-4 mt-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+        <div>
+          <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Locations Across India</span>
+          <h4 class="fw-bold mb-0">Choose by AP &amp; Telangana City</h4>
+        </div>
+        <a href="{{ url_for('photographers') }}" class="small fw-semibold text-decoration-none" style="color: var(--cm-gold-dark);">View All Cities &rarr;</a>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% for loc in locations %}
+          <a href="{{ url_for('photographers', location=loc) }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+            <i class="bi bi-geo-alt text-warning me-1"></i>{{ loc }}
+            <span class="badge bg-warning text-dark ms-1">{{ location_counts.get(loc, 0) }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Photographers -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+      <div>
+        <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Top Rated</span>
+        <h2 class="fw-bold mb-0">Featured Photographers</h2>
+      </div>
+      <div class="d-flex gap-2 mt-2 mt-md-0">
+        <a href="{{ url_for('booking') }}" class="btn btn-gold btn-sm"><i class="bi bi-camera me-1"></i>Book Photographer</a>
+        <a href="{{ url_for('photographers') }}" class="btn btn-dark-cm btn-sm">View All {{ total_photographers }} Profiles</a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for p in featured_photographers %}
+        <div class="col-md-6 col-lg-4">
+          <div class="cm-card h-100 d-flex flex-column">
+            <div class="position-relative">
+              <img src="{{ p.profile_image }}" alt="{{ p.name }}" class="photographer-thumb">
+              <span class="rating-badge position-absolute top-0 end-0 m-3">
+                <i class="bi bi-star-fill me-1"></i>{{ p.rating }} ({{ p.review_count }})
+              </span>
+            </div>
+            <div class="photographer-face-wrap d-flex align-items-end justify-content-between">
+              <img src="{{ p|face_url }}" alt="{{ p.name }} Portrait" class="photographer-face-avatar">
+              <span class="spec-pill mb-1">{{ p.specialization }}</span>
+            </div>
+            <div class="px-4 pt-2 pb-4 d-flex flex-column flex-grow-1">
+              <div class="d-flex justify-content-end align-items-center mb-1">
+                <span class="small fw-semibold text-success">
+                  <i class="bi bi-check-circle-fill me-1"></i>Available
+                </span>
+              </div>
+              <h5 class="fw-bold mb-2">{{ p.name }}</h5>
+              <div class="d-flex flex-wrap gap-2 small text-muted mb-2">
+                <span class="badge bg-light text-dark border"><i class="bi bi-house-door me-1 text-warning"></i>Home: {{ p.location }}</span>
+                <span class="badge bg-light text-dark border"><i class="bi bi-award me-1 text-warning"></i>Experience: {{ p.experience_years }} Years</span>
+              </div>
+              <p class="small text-secondary flex-grow-1 mb-3"><strong>Bio:</strong> {{ p.bio }}</p>
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+                <div>
+                  <span class="small text-muted d-block">Starting at</span>
+                  <strong class="fs-5">&#8377;{{ p.base_price|inr }}</strong>
+                </div>
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('photographer_details', photographer_id=p.photographer_id) }}" class="btn btn-outline-dark btn-sm rounded-3">View Profile</a>
+                  <a href="{{ url_for('booking', photographer_id=p.photographer_id) }}" class="btn btn-gold btn-sm">Book Now</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Separate Architecture Photography Showcase -->
+<section class="py-5 border-bottom" style="background: linear-gradient(180deg, #faf8f5 0%, #f3efe6 100%);">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+      <div>
+        <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Special Dedicated Section</span>
+        <h2 class="fw-bold mb-1">Architecture &amp; Heritage Spaces Photography</h2>
+        <p class="text-muted small mb-0">Explore {{ category_counts.get('Architecture', 30) }} dedicated AP &amp; Telangana architectural photographers for mandapams, villas, resorts &amp; temples.</p>
+      </div>
+      <div class="d-flex gap-2 mt-2 mt-md-0">
+        <a href="{{ url_for('booking_architecture') }}" class="btn btn-dark-cm btn-sm"><i class="bi bi-building me-1"></i>Book Architecture</a>
+        <a href="{{ url_for('photographers', category='Architecture') }}" class="btn btn-gold btn-sm">
+          View All {{ category_counts.get('Architecture', 30) }} Architecture Profiles
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for p in architecture_photographers %}
+        <div class="col-md-6 col-lg-4">
+          <div class="cm-card h-100 d-flex flex-column">
+            <div class="position-relative">
+              <img src="{{ p.profile_image }}" alt="{{ p.name }}" class="photographer-thumb">
+              <span class="rating-badge position-absolute top-0 end-0 m-3">
+                <i class="bi bi-star-fill me-1"></i>{{ p.rating }} ({{ p.review_count }})
+              </span>
+              <span class="badge bg-dark text-warning position-absolute top-0 start-0 m-3">Architecture</span>
+            </div>
+            <div class="photographer-face-wrap d-flex align-items-end justify-content-between">
+              <img src="{{ p|face_url }}" alt="{{ p.name }} Portrait" class="photographer-face-avatar">
+              <span class="spec-pill mb-1">{{ p.specialization }}</span>
+            </div>
+            <div class="px-4 pt-2 pb-4 d-flex flex-column flex-grow-1">
+              <div class="d-flex justify-content-end align-items-center mb-1">
+                <span class="small fw-semibold text-success">
+                  <i class="bi bi-check-circle-fill me-1"></i>Available
+                </span>
+              </div>
+              <h5 class="fw-bold mb-2">{{ p.name }}</h5>
+              <div class="d-flex flex-wrap gap-2 small text-muted mb-2">
+                <span class="badge bg-light text-dark border"><i class="bi bi-house-door me-1 text-warning"></i>Home: {{ p.location }}</span>
+                <span class="badge bg-light text-dark border"><i class="bi bi-award me-1 text-warning"></i>Experience: {{ p.experience_years }} Years</span>
+              </div>
+              <p class="small text-secondary flex-grow-1 mb-3"><strong>Bio:</strong> {{ p.bio }}</p>
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+                <div>
+                  <span class="small text-muted d-block">Starting at</span>
+                  <strong class="fs-5">&#8377;{{ p.base_price|inr }}</strong>
+                </div>
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('photographer_details', photographer_id=p.photographer_id) }}" class="btn btn-outline-dark btn-sm rounded-3">View Profile</a>
+                  <a href="{{ url_for('booking', photographer_id=p.photographer_id) }}" class="btn btn-gold btn-sm">Book Now</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Seamless Process</span>
+      <h2 class="fw-bold">How CaptureMoments Works</h2>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="step-circle mx-auto mb-3">1</div>
+          <h5 class="fw-bold">Discover Your Style</h5>
+          <p class="small text-muted mb-0">Filter verified photographers by specialization, city, pricing package, and real client reviews.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="step-circle mx-auto mb-3">2</div>
+          <h5 class="fw-bold">Check Live Availability</h5>
+          <p class="small text-muted mb-0">Inspect real-time 14-day schedule slots and lock your preferred time with built-in duplicate-booking protection.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="step-circle mx-auto mb-3">3</div>
+          <h5 class="fw-bold">Instant Confirmation</h5>
+          <p class="small text-muted mb-0">Receive immediate booking confirmation and automated status updates via Amazon SNS notifications.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5 bg-white border-top">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Client Stories</span>
+      <h2 class="fw-bold">Trusted by Couples, Brands &amp; Studios</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <p class="small text-secondary">"Booking Aarav for our Hyderabad wedding ceremony was effortless. Seeing open slots immediately saved us days of back-and-forth calls."</p>
+          <div class="fw-bold small mt-3">Sneha &amp; Karthik &mdash; Hyderabad, TG</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <p class="small text-secondary">"Our hospitality team uses CaptureMoments across Vizag and Vijayawada for commercial shoots. Package transparency in Rupees is top tier."</p>
+          <div class="fw-bold small mt-3">Bayview Hospitality &mdash; Visakhapatnam, AP</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <p class="small text-secondary">"I booked Rohan in Kadapa for executive portraits and confirmed everything online in under two minutes. Five stars!"</p>
+          <div class="fw-bold small mt-3">Prakash Varma &mdash; Kadapa, AP</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact CTA -->
+    <div class="dashboard-header mt-5 mb-0 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <h3 class="fw-bold mb-1">Planning a Custom Shoot or Multi-Day Production?</h3>
+        <p class="mb-0 text-light opacity-75">Reach our concierge studio team for tailored multi-photographer packages.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('contact') }}" class="btn btn-gold">Contact Concierge</a>
+        <a href="{{ url_for('photographers') }}" class="btn btn-outline-light rounded-3">Browse Talent</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

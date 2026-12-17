@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Photographers Directory — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+      <div>
+        <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Verified Roster</span>
+        <h1 class="fw-bold mb-1">Browse Photographers</h1>
+        <p class="text-muted mb-0">Showing <strong>{{ photographers|length }}</strong> creative professionals ready to book.</p>
+      </div>
+      <div class="d-flex gap-2 mt-3 mt-md-0">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-dark rounded-3">
+          <i class="bi bi-house me-1"></i>Home
+        </a>
+        <a href="{{ url_for('booking') }}" class="btn btn-gold">
+          <i class="bi bi-calendar-plus me-1"></i>Quick Booking
+        </a>
+      </div>
+    </div>
+
+    <!-- Filter Toolbar -->
+    <form method="get" action="{{ url_for('photographers') }}" class="cm-card p-3 p-md-4 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label for="filterQuery" class="form-label small fw-semibold">Search</label>
+          <input type="text" id="filterQuery" name="q" class="form-control" value="{{ filters.q }}" placeholder="Name, style, keyword...">
+        </div>
+        <div class="col-md-3">
+          <label for="filterCategory" class="form-label small fw-semibold">Specialization</label>
+          <select id="filterCategory" name="category" class="form-select">
+            <option value="All" {% if filters.category == 'All' %}selected{% endif %}>All Specializations</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}" {% if filters.category|lower == cat|lower %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label for="filterLocation" class="form-label small fw-semibold">Location</label>
+          <select id="filterLocation" name="location" class="form-select">
+            <option value="">All Cities</option>
+            {% for loc in locations %}
+              <option value="{{ loc }}" {% if filters.location == loc %}selected{% endif %}>{{ loc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label for="filterPrice" class="form-label small fw-semibold">Max Base Price (&#8377;)</label>
+          <input type="number" id="filterPrice" name="max_price" class="form-control" min="5000" step="5000" value="{{ filters.max_price }}" placeholder="e.g. 285000">
+        </div>
+        <div class="col-md-2 d-flex flex-column gap-2">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="filterAvailable" name="available" value="1" {% if filters.available %}checked{% endif %}>
+            <label class="form-check-label small" for="filterAvailable">Available only</label>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-dark-cm btn-sm flex-grow-1">Apply</button>
+            <a href="{{ url_for('photographers') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Photographers Grid -->
+    {% if photographers %}
+      <div class="row g-4">
+        {% for p in photographers %}
+          <div class="col-md-6 col-lg-4">
+            <div class="cm-card h-100 d-flex flex-column">
+              <div class="position-relative">
+                <img src="{{ p.profile_image }}" alt="{{ p.name }}" class="photographer-thumb">
+                <span class="rating-badge position-absolute top-0 end-0 m-3">
+                  <i class="bi bi-star-fill me-1"></i>{{ p.rating }} ({{ p.review_count }})
+                </span>
+                {% if p.specialization == 'Both (Photography & Architecture)' %}
+                  <span class="badge bg-dark text-warning border border-warning position-absolute top-0 start-0 m-3"><i class="bi bi-gem me-1"></i>VIP Dual Talent</span>
+                {% elif p.featured %}
+                  <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3">Featured</span>
+                {% endif %}
+              </div>
+              <div class="photographer-face-wrap d-flex align-items-end justify-content-between">
+                <img src="{{ p|face_url }}" alt="{{ p.name }} Portrait" class="photographer-face-avatar">
+                <span class="spec-pill mb-1">{{ p.specialization }}</span>
+              </div>
+              <div class="px-4 pt-2 pb-4 d-flex flex-column flex-grow-1">
+                <div class="d-flex justify-content-end align-items-center mb-1">
+                  {% if p.is_available %}
+                    <span class="small fw-semibold text-success"><i class="bi bi-check-circle-fill me-1"></i>Available</span>
+                  {% else %}
+                    <span class="small fw-semibold text-danger"><i class="bi bi-x-circle-fill me-1"></i>Unavailable</span>
+                  {% endif %}
+                </div>
+                <h5 class="fw-bold mb-2">{{ p.name }}</h5>
+                <div class="d-flex flex-wrap gap-2 small text-muted mb-2">
+                  <span class="badge bg-light text-dark border"><i class="bi bi-house-door me-1 text-warning"></i>Home: {{ p.location }}</span>
+                  <span class="badge bg-light text-dark border"><i class="bi bi-award me-1 text-warning"></i>Experience: {{ p.experience_years }} Years</span>
+                </div>
+                <p class="small text-secondary flex-grow-1 mb-3"><strong>Bio:</strong> {{ p.bio }}</p>
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+                  <div>
+                    <span class="small text-muted d-block">{{ 'Rate per 1 Hour' if p.specialization == 'Both (Photography & Architecture)' else 'Starting from' }}</span>
+                    <strong class="fs-5">&#8377;{{ p.base_price|inr }}{{ ' / hr' if p.specialization == 'Both (Photography & Architecture)' else '' }}</strong>
+                  </div>
+                  <div class="d-flex flex-wrap gap-1 justify-content-end">
+                    <a href="{{ url_for('photographer_details', photographer_id=p.photographer_id) }}" class="btn btn-outline-dark btn-sm rounded-3">View</a>
+                    {% if p.specialization == 'Both (Photography & Architecture)' %}
+                      <a href="{{ url_for('booking', photographer_id=p.photographer_id) }}" class="btn btn-gold btn-sm">Book Photo</a>
+                      <a href="{{ url_for('booking_architecture', photographer_id=p.photographer_id) }}" class="btn btn-dark-cm btn-sm">Book Arch</a>
+                    {% else %}
+                      <a href="{{ url_for('booking', photographer_id=p.photographer_id) }}" class="btn btn-gold btn-sm {% if not p.is_available %}disabled{% endif %}">Book Now</a>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="cm-card p-5 text-center">
+        <i class="bi bi-camera display-4 text-muted mb-3"></i>
+        <h4>No Photographers Match Your Filters</h4>
+        <p class="text-muted">Try widening your location, specialization, or price limit.</p>
+        <a href="{{ url_for('photographers') }}" class="btn btn-gold">Show All Photographers</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

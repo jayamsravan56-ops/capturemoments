@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="gCom" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#121820"/>
+      <stop offset="100%" stop-color="#283845"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#gCom)"/>
+  <polygon points="180,410 340,140 500,410" fill="#c89b3c" fill-opacity="0.22" stroke="#e3bc68" stroke-width="2"/>
+  <rect x="420" y="160" width="190" height="230" rx="10" fill="#18222c" stroke="#7fb3d5" stroke-opacity="0.5" stroke-width="2"/>
+  <circle cx="515" cy="275" r="56" fill="none" stroke="#e3bc68" stroke-width="4"/>
+  <circle cx="515" cy="275" r="24" fill="#e3bc68" fill-opacity="0.7"/>
+  <text x="400" y="470" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#f3f6f9" letter-spacing="4">COMMERCIAL &amp; BRAND</text>
+</svg>

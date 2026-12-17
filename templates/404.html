@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-5 my-4">
+  <div class="container text-center">
+    <div class="cm-card p-5 mx-auto" style="max-width: 560px;">
+      <div class="display-1 fw-bold mb-2" style="color: var(--cm-gold);">{{ error_code or '404' }}</div>
+      <h2 class="fw-bold mb-3">Frame Out of Focus</h2>
+      <p class="text-muted mb-4">{{ message or 'The page you are looking for does not exist or has been moved.' }}</p>
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{{ url_for('index') }}" class="btn btn-gold">Return Home</a>
+        <a href="{{ url_for('photographers') }}" class="btn btn-outline-dark rounded-3">Browse Photographers</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

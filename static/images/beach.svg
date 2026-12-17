@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="gBeachSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#173b56"/>
+      <stop offset="55%" stop-color="#c97b4b"/>
+      <stop offset="100%" stop-color="#f3c677"/>
+    </linearGradient>
+    <linearGradient id="gSea" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#165a72"/>
+      <stop offset="100%" stop-color="#27798e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="360" fill="url(#gBeachSky)"/>
+  <circle cx="560" cy="240" r="68" fill="#fff0b8" fill-opacity="0.88"/>
+  <rect y="340" width="800" height="120" fill="url(#gSea)"/>
+  <path d="M0 430 Q200 400 400 430 T800 430 L800 560 L0 560 Z" fill="#d9b382"/>
+  <path d="M40 355 Q240 342 440 355 T800 355" fill="none" stroke="#fff3d1" stroke-opacity="0.65" stroke-width="3"/>
+  <text x="400" y="505" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#1b2430" letter-spacing="4">BEACH SHOOT STUDIO</text>
+</svg>

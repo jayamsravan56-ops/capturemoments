@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Register — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="auth-card">
+      <div class="text-center mb-4">
+        <span class="cm-brand-mark mx-auto mb-2"><i class="bi bi-person-plus"></i></span>
+        <h2 class="fw-bold mb-1">Create Your Account</h2>
+        <p class="text-muted small">Join CaptureMoments to book top-rated photographers.</p>
+      </div>
+
+      <form id="registerForm" method="post" action="{{ url_for('register') }}" class="needs-validation" novalidate>
+        <div class="mb-3">
+          <label for="regName" class="form-label fw-semibold small">Full Name</label>
+          <input type="text" class="form-control" id="regName" name="full_name" value="{{ form_data.get('full_name', '') }}" minlength="2" placeholder="Jordan Taylor" required>
+          <div class="invalid-feedback">Please enter your full name (at least 2 characters).</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="regEmail" class="form-label fw-semibold small">Email Address</label>
+          <input type="email" class="form-control" id="regEmail" name="email" value="{{ form_data.get('email', '') }}" placeholder="jordan@example.com" required>
+          <div class="invalid-feedback">Please enter a valid email address.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="regPhone" class="form-label fw-semibold small">Phone Number</label>
+          <input type="tel" class="form-control" id="regPhone" name="phone" value="{{ form_data.get('phone', '') }}" placeholder="+1 (555) 234-5678" required>
+          <div class="invalid-feedback">Please provide a valid phone number.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="regPassword" class="form-label fw-semibold small">Password</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="regPassword" name="password" minlength="8" placeholder="At least 8 characters (letters + numbers)" required>
+            <button type="button" class="btn btn-outline-secondary" data-toggle-password="regPassword" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+            <div class="invalid-feedback">Password must be at least 8 characters and include letters and numbers.</div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="regConfirmPassword" class="form-label fw-semibold small">Confirm Password</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="regConfirmPassword" name="confirm_password" minlength="8" placeholder="Repeat password" required>
+            <button type="button" class="btn btn-outline-secondary" data-toggle-password="regConfirmPassword" aria-label="Show confirm password">
+              <i class="bi bi-eye"></i>
+            </button>
+            <div class="invalid-feedback">Passwords must match.</div>
+          </div>
+        </div>
+
+        <div class="d-grid mb-3">
+          <button type="submit" class="btn btn-gold py-2">Create Account</button>
+        </div>
+
+        <p class="text-center small text-muted mb-0">
+          Already registered? <a href="{{ url_for('login') }}" class="fw-semibold text-decoration-none" style="color: var(--cm-gold-dark);">Sign in here</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

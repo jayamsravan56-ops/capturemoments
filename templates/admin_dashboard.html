@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <!-- Dashboard Header & Quick Nav -->
+    <div class="dashboard-header d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+      <div>
+        <span class="small text-warning text-uppercase fw-bold" style="letter-spacing: 0.08em;">Operations Control Center</span>
+        <h1 class="fw-bold mb-1">Admin Dashboard</h1>
+        <p class="mb-0 text-light opacity-75 small">
+          Mode: <strong>{{ mode_details.mode }}</strong> &middot; {{ mode_details.database }} &middot; {{ mode_details.monitoring }}
+        </p>
+      </div>
+      <ul class="nav admin-nav-pills gap-2">
+        <li class="nav-item"><a class="nav-link active" href="{{ url_for('admin_dashboard') }}">Overview</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('manage_photographers') }}">Photographers &amp; Availability</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('manage_bookings') }}">Manage Bookings</a></li>
+      </ul>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="stat-label">Customers</span>
+            <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></span>
+          </div>
+          <div class="stat-value">{{ stats.total_customers }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="stat-label">Photographers</span>
+            <span class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-camera"></i></span>
+          </div>
+          <div class="stat-value">{{ photo_stats.photographers }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="stat-label">Architectures</span>
+            <span class="stat-icon bg-dark-subtle text-dark"><i class="bi bi-building"></i></span>
+          </div>
+          <div class="stat-value">{{ arch_stats.photographers }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="stat-label">Total Bookings</span>
+            <span class="stat-icon bg-secondary-subtle text-dark"><i class="bi bi-calendar2-week"></i></span>
+          </div>
+          <div class="stat-value">{{ stats.total_bookings }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="stat-label">Pending / Confirmed</span>
+            <span class="stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle"></i></span>
+          </div>
+          <div class="stat-value">{{ stats.pending_bookings }} / {{ stats.confirmed_bookings }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="stat-label">Revenue</span>
+            <span class="stat-icon bg-info-subtle text-info"><i class="bi bi-currency-rupee"></i></span>
+          </div>
+          <div class="stat-value">&#8377;{{ stats.total_revenue|inr }}</div>
+        </div>
+      </div>
+    </div>
+
+    {% if vip_photographer %}
+    <!-- Special VIP Dual-Talent Master Dashboard Panel -->
+    <div class="admin-panel-card mb-4 border-warning">
+      <div class="admin-panel-header" style="background: linear-gradient(135deg, #161922, #292218); color: #ffffff;">
+        <div class="d-flex align-items-center gap-3">
+          <img src="{{ vip_photographer|face_url }}" alt="{{ vip_photographer.name }}" class="rounded-circle border border-warning border-2" style="width: 54px; height: 54px; object-fit: cover; object-position: center 20%;">
+          <div>
+            <span class="badge bg-warning text-dark mb-1"><i class="bi bi-gem me-1"></i>SPECIAL DUAL TALENT (PHOTOGRAPHY + ARCHITECTURE)</span>
+            <h5 class="fw-bold mb-0 text-white">{{ vip_photographer.name }} &mdash; &#8377;{{ vip_photographer.base_price|inr }} / 1 Hour</h5>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('photographer_details', photographer_id=vip_photographer.photographer_id) }}" class="btn btn-sm btn-outline-light">View Profile</a>
+          <a href="{{ url_for('manage_photographers', availability_for=vip_photographer.photographer_id) }}" class="btn btn-sm btn-gold">Manage VIP Schedule</a>
+        </div>
+      </div>
+      <div class="p-3 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3 small">
+        <div class="d-flex flex-wrap gap-4">
+          <span><strong>Hourly Rate:</strong> &#8377;{{ vip_photographer.base_price|inr }} / 1 Hour</span>
+          <span><strong>Total VIP Bookings:</strong> {{ vip_stats.total }}</span>
+          <span><strong>Pending / Confirmed:</strong> {{ vip_stats.pending }} / {{ vip_stats.confirmed }}</span>
+          <span class="text-success"><strong>VIP Revenue:</strong> &#8377;{{ vip_stats.revenue|inr }}</span>
+        </div>
+        <span class="text-muted"><i class="bi bi-geo-alt text-warning me-1"></i>{{ vip_photographer.location }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table admin-table mb-0">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Customer</th>
+              <th>Type / Package</th>
+              <th>Date &amp; Slot</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for vb in vip_bookings %}
+              <tr>
+                <td class="fw-semibold">{{ vb.booking_id }}</td>
+                <td>{{ vb.user_name }}<div class="small text-muted">{{ vb.user_phone }}</div></td>
+                <td>{{ vb.event_type }}<div class="small text-muted">{{ vb.package_name }}</div></td>
+                <td>{{ vb.event_date }}<div class="small text-muted">{{ vb.time_slot }}</div></td>
+                <td class="fw-bold">&#8377;{{ vb.total_price|inr }}</td>
+                <td><span class="status-badge status-{{ vb.status }}">{{ vb.status }}</span></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-3">No VIP dual-talent bookings yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Separate Photography vs Architecture Breakdown (Show Both) -->
+    <div class="row g-4 mb-4">
+      <!-- Photography Sessions Panel -->
+      <div class="col-lg-6">
+        <div class="admin-panel-card h-100">
+          <div class="admin-panel-header">
+            <div>
+              <span class="badge bg-warning text-dark me-1">Photography</span>
+              <h5 class="fw-bold d-inline mb-0">Photography Sessions ({{ photo_stats.photographers }} Talent)</h5>
+            </div>
+            <a href="{{ url_for('manage_bookings', booking_type='Photography') }}" class="btn btn-sm btn-outline-dark">Manage Photography</a>
+          </div>
+          <div class="p-3 bg-light border-bottom d-flex flex-wrap gap-3 small">
+            <span><strong>Total:</strong> {{ photo_stats.total }}</span>
+            <span><strong>Pending:</strong> {{ photo_stats.pending }}</span>
+            <span><strong>Confirmed:</strong> {{ photo_stats.confirmed }}</span>
+            <span class="text-success"><strong>Revenue:</strong> &#8377;{{ photo_stats.revenue|inr }}</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Customer</th>
+                  <th>Photographer</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in photo_bookings %}
+                  <tr>
+                    <td class="fw-semibold">{{ b.booking_id }}</td>
+                    <td>{{ b.user_name }}</td>
+                    <td>{{ b.photographer_name }}<div class="small text-muted">{{ b.event_type }} &middot; {{ b.event_date }}</div></td>
+                    <td>&#8377;{{ b.total_price|inr }}</td>
+                    <td><span class="status-badge status-{{ b.status }}">{{ b.status }}</span></td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="5" class="text-center text-muted py-4">No photography bookings yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Architecture Projects Panel -->
+      <div class="col-lg-6">
+        <div class="admin-panel-card h-100">
+          <div class="admin-panel-header">
+            <div>
+              <span class="badge bg-dark text-warning me-1">Architecture</span>
+              <h5 class="fw-bold d-inline mb-0">Architecture Projects ({{ arch_stats.photographers }} Specialists)</h5>
+            </div>
+            <a href="{{ url_for('manage_bookings', booking_type='Architecture') }}" class="btn btn-sm btn-outline-dark">Manage Architecture</a>
+          </div>
+          <div class="p-3 bg-light border-bottom d-flex flex-wrap gap-3 small">
+            <span><strong>Total:</strong> {{ arch_stats.total }}</span>
+            <span><strong>Pending:</strong> {{ arch_stats.pending }}</span>
+            <span><strong>Confirmed:</strong> {{ arch_stats.confirmed }}</span>
+            <span class="text-success"><strong>Revenue:</strong> &#8377;{{ arch_stats.revenue|inr }}</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Customer</th>
+                  <th>Specialist</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in arch_bookings %}
+                  <tr>
+                    <td class="fw-semibold">{{ b.booking_id }}</td>
+                    <td>{{ b.user_name }}</td>
+                    <td>{{ b.photographer_name }}<div class="small text-muted">{{ b.event_type }} &middot; {{ b.event_date }}</div></td>
+                    <td>&#8377;{{ b.total_price|inr }}</td>
+                    <td><span class="status-badge status-{{ b.status }}">{{ b.status }}</span></td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="5" class="text-center text-muted py-4">No architecture bookings yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Separate Photographers & Architectures Rosters (Show Both) -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="admin-panel-card h-100">
+          <div class="admin-panel-header">
+            <div>
+              <span class="badge bg-warning text-dark me-1">Photographers</span>
+              <h5 class="fw-bold d-inline mb-0">Photographers Roster ({{ photo_photographers|length }})</h5>
+            </div>
+            <a href="{{ url_for('manage_photographers') }}" class="btn btn-sm btn-outline-dark">Manage Roster</a>
+          </div>
+          <div class="table-responsive" style="max-height: 340px; overflow-y: auto;">
+            <table class="table admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>Photographer</th>
+                  <th>Category</th>
+                  <th>City</th>
+                  <th>Rating &amp; Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in photo_photographers %}
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <img src="{{ p|face_url }}" alt="{{ p.name }}" class="rounded-circle" style="width: 34px; height: 34px; object-fit: cover; object-position: center 20%;">
+                        <span class="fw-semibold">{{ p.name }}</span>
+                      </div>
+                    </td>
+                    <td><span class="spec-pill">{{ p.specialization }}</span></td>
+                    <td class="small">{{ p.location }}</td>
+                    <td class="small">
+                      <strong>&#8377;{{ p.base_price|inr }}</strong>
+                      <span class="text-muted">({{ p.rating }}&#9733;)</span>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="admin-panel-card h-100">
+          <div class="admin-panel-header">
+            <div>
+              <span class="badge bg-dark text-warning me-1">Architectures</span>
+              <h5 class="fw-bold d-inline mb-0">Architectures Roster ({{ arch_photographers|length }})</h5>
+            </div>
+            <a href="{{ url_for('manage_photographers') }}" class="btn btn-sm btn-outline-dark">Manage Schedules</a>
+          </div>
+          <div class="table-responsive" style="max-height: 340px; overflow-y: auto;">
+            <table class="table admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>Specialist</th>
+                  <th>City</th>
+                  <th>Exp</th>
+                  <th>Rating &amp; Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in arch_photographers %}
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <img src="{{ p|face_url }}" alt="{{ p.name }}" class="rounded-circle" style="width: 34px; height: 34px; object-fit: cover; object-position: center 20%;">
+                        <span class="fw-semibold">{{ p.name }}</span>
+                      </div>
+                    </td>
+                    <td class="small">{{ p.location }}</td>
+                    <td class="small">{{ p.experience_years }} yrs</td>
+                    <td class="small">
+                      <strong>&#8377;{{ p.base_price|inr }}</strong>
+                      <span class="text-muted">({{ p.rating }}&#9733;)</span>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- All Recent Reservations -->
+      <div class="col-lg-7">
+        <div class="admin-panel-card h-100">
+          <div class="admin-panel-header">
+            <h5 class="fw-bold mb-0">All Recent Reservations (Combined)</h5>
+            <a href="{{ url_for('manage_bookings') }}" class="btn btn-sm btn-outline-dark">View All Bookings</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Customer</th>
+                  <th>Specialist</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in recent_bookings %}
+                  {% set cat = booking_category_map.get(b.booking_id, 'Photography') %}
+                  <tr>
+                    <td class="fw-semibold">{{ b.booking_id }}</td>
+                    <td>
+                      <span class="badge {{ 'bg-dark text-warning' if cat == 'Architecture' else 'bg-warning text-dark' }}">{{ cat }}</span>
+                    </td>
+                    <td>{{ b.user_name }}</td>
+                    <td>{{ b.photographer_name }}<div class="small text-muted">{{ b.event_date }}</div></td>
+                    <td>&#8377;{{ b.total_price|inr }}</td>
+                    <td><span class="status-badge status-{{ b.status }}">{{ b.status }}</span></td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="6" class="text-center text-muted py-4">No bookings found.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Management -->
+      <div class="col-lg-5">
+        <div class="admin-panel-card h-100">
+          <div class="admin-panel-header">
+            <h5 class="fw-bold mb-0">Manage Customers ({{ customers|length }})</h5>
+          </div>
+          <div class="table-responsive">
+            <table class="table admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Bookings</th>
+                  <th>State</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in customers %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ c.full_name }}</div>
+                      <div class="small text-muted">{{ c.email }}</div>
+                    </td>
+                    <td>{{ booking_counts.get(c.user_id, 0) }}</td>
+                    <td>
+                      {% if c.is_active %}
+                        <span class="badge bg-success-subtle text-success">Active</span>
+                      {% else %}
+                        <span class="badge bg-danger-subtle text-danger">Suspended</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <form method="post" action="{{ url_for('admin_toggle_customer', user_id=c.user_id) }}">
+                        <button type="submit" class="btn btn-sm {{ 'btn-outline-danger' if c.is_active else 'btn-outline-success' }}">
+                          {{ 'Suspend' if c.is_active else 'Activate' }}
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="4" class="text-center text-muted py-4">No registered customers yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notification Delivery Log -->
+      <div class="col-lg-6">
+        <div class="admin-panel-card h-100">
+          <div class="admin-panel-header">
+            <h5 class="fw-bold mb-0"><i class="bi bi-bell me-2 text-warning"></i>Notification Dispatch Log</h5>
+            <span class="small text-muted">{{ mode_details.notifications }}</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Recipient</th>
+                  <th>Delivery</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for n in notifications %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold small">{{ n.event_type }}</div>
+                      <div class="small text-muted">{{ n.subject[:45] }}</div>
+                    </td>
+                    <td class="small">{{ n.recipient_email }}</td>
+                    <td>
+                      <span class="badge bg-secondary-subtle text-dark">{{ n.delivery_mode }}</span>
+                      <div class="small text-muted">{{ n.created_at }}</div>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="3" class="text-center text-muted py-4">No notifications triggered yet. Create or update a booking to test.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CloudWatch / Local Monitoring Feed -->
+      <div class="col-lg-6">
+        <div class="admin-panel-card h-100">
+          <div class="admin-panel-header">
+            <h5 class="fw-bold mb-0"><i class="bi bi-activity me-2 text-success"></i>Application &amp; Infrastructure Monitor</h5>
+            <span class="small text-muted">{{ mode_details.monitoring }}</span>
+          </div>
+          <div class="p-3">
+            <div class="monitor-log-box">
+              {% for log in monitor_logs %}
+                <div class="monitor-log-entry">
+                  <span class="text-warning">[{{ log.timestamp }}]</span>
+                  <span class="badge bg-secondary">{{ log.level }}</span>
+                  <strong>{{ log.event }}</strong>: {{ log.message }}
+                </div>
+              {% else %}
+                <div class="text-muted">No monitoring events recorded yet.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

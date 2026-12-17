@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}{{ photographer.name }} — Photographer Profile — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('photographers') }}">Photographers</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ photographer.name }}</li>
+      </ol>
+    </nav>
+
+    <!-- Profile Header -->
+    <div class="cm-card p-4 p-lg-5 mb-4">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+          <img id="portfolioMainPreview" src="{{ photographer.profile_image }}" alt="{{ photographer.name }}" class="img-fluid rounded-4 w-100 shadow-sm" style="height: 320px; object-fit: cover;">
+          <div class="d-flex gap-2 mt-3">
+            {% for img in photographer.portfolio_images %}
+              <button type="button" class="btn p-0 border rounded-3 overflow-hidden" data-portfolio-thumb="{{ img }}" style="width: 84px; height: 60px;">
+                <img src="{{ img }}" alt="Portfolio sample" class="w-100 h-100" style="object-fit: cover;">
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="spec-pill">{{ photographer.specialization }}</span>
+            <span class="badge bg-dark text-warning"><i class="bi bi-star-fill me-1"></i>{{ photographer.rating }} ({{ photographer.review_count }} reviews)</span>
+            {% if photographer.is_available %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle">Accepting Bookings</span>
+            {% else %}
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Temporarily Unavailable</span>
+            {% endif %}
+          </div>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="{{ photographer|face_url }}" alt="{{ photographer.name }} Portrait" class="photographer-detail-avatar">
+            <div>
+              <h1 class="fw-bold mb-1">{{ photographer.name }}</h1>
+              <p class="text-muted mb-0">
+                <i class="bi bi-geo-alt me-1"></i>{{ photographer.location }} &middot;
+                <i class="bi bi-award ms-2 me-1"></i>{{ photographer.experience_years }} Years Experience
+              </p>
+            </div>
+          </div>
+          <p class="lead fs-6 text-secondary mb-4">{{ photographer.bio }}</p>
+
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <div>
+              <span class="small text-muted d-block">{{ 'Exclusive 1 Hour Rate' if photographer.specialization == 'Both (Photography & Architecture)' else 'Packages starting at' }}</span>
+              <span class="fs-3 fw-bold">&#8377;{{ photographer.base_price|inr }}{{ ' / 1 Hr' if photographer.specialization == 'Both (Photography & Architecture)' else '' }}</span>
+            </div>
+            {% if photographer.specialization == 'Both (Photography & Architecture)' %}
+              <a href="{{ url_for('booking', photographer_id=photographer.photographer_id) }}" class="btn btn-gold px-4 py-2 {% if not photographer.is_available %}disabled{% endif %}">
+                <i class="bi bi-camera me-2"></i>Book Photography
+              </a>
+              <a href="{{ url_for('booking_architecture', photographer_id=photographer.photographer_id) }}" class="btn btn-dark-cm px-4 py-2 {% if not photographer.is_available %}disabled{% endif %}">
+                <i class="bi bi-building me-2"></i>Book Architecture
+              </a>
+            {% else %}
+              <a href="{{ url_for('booking', photographer_id=photographer.photographer_id) }}" class="btn btn-gold px-4 py-2 {% if not photographer.is_available %}disabled{% endif %}">
+                <i class="bi bi-calendar-check me-2"></i>Book {{ photographer.name }}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pricing Packages -->
+    <div class="mb-5">
+      <h3 class="fw-bold mb-3">Pricing Packages</h3>
+      <div class="row g-4">
+        {% for pkg in photographer.packages %}
+          <div class="col-md-4">
+            <div class="package-card h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="fw-bold mb-0">{{ pkg.name }}</h5>
+                <span class="fs-4 fw-bold" style="color: var(--cm-gold-dark);">&#8377;{{ pkg.price|inr }}</span>
+              </div>
+              <div class="small text-muted mb-2"><i class="bi bi-clock me-1"></i>{{ pkg.duration_hours }} Hours Coverage</div>
+              <p class="small fw-semibold text-dark mb-2">{{ pkg.deliverables }}</p>
+              <p class="small text-muted flex-grow-1">{{ pkg.description }}</p>
+              <a href="{{ url_for('booking', photographer_id=photographer.photographer_id, package=pkg.name) }}" class="btn btn-outline-dark btn-sm mt-2 rounded-3">
+                Select {{ pkg.name }}
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 14-Day Availability Calendar -->
+    <div class="cm-card p-4 mb-5">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+        <div>
+          <h3 class="fw-bold mb-1">14-Day Availability Calendar</h3>
+          <p class="small text-muted mb-0">Click any green time slot to proceed directly to booking with that date &amp; slot pre-selected.</p>
+        </div>
+        <div class="d-flex gap-2 mt-2 mt-md-0 small">
+          <span class="slot-chip available">Available</span>
+          <span class="slot-chip unavailable">Booked / Blocked</span>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        {% for day in availability_calendar %}
+          <div class="col-md-6 col-xl-4">
+            <div class="border rounded-3 p-3 h-100 bg-light bg-opacity-50">
+              <div class="fw-bold small mb-2"><i class="bi bi-calendar3 me-1 text-warning"></i>{{ day.date }}</div>
+              <div class="d-flex flex-column gap-2">
+                {% for s in day.slots %}
+                  {% if s.is_available and photographer.is_available %}
+                    <a href="{{ url_for('booking', photographer_id=photographer.photographer_id, date=day.date, slot=s.time_slot) }}" class="slot-chip available justify-content-between">
+                      <span>{{ s.time_slot }}</span>
+                      <span>Book &rarr;</span>
+                    </a>
+                  {% else %}
+                    <span class="slot-chip unavailable justify-content-between">
+                      <span>{{ s.time_slot }}</span>
+                      <span>{{ s.reason }}</span>
+                    </span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Customer Reviews -->
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <h3 class="fw-bold mb-3">Customer Reviews ({{ photographer.reviews|length }})</h3>
+        {% if photographer.reviews %}
+          <div class="d-flex flex-column gap-3">
+            {% for rev in photographer.reviews %}
+              <div class="cm-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <strong>{{ rev.author }}</strong>
+                  <span class="text-warning small">
+                    {% for _ in range(rev.rating|int) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                  </span>
+                </div>
+                <p class="small text-secondary mb-1">{{ rev.comment }}</p>
+                <span class="small text-muted">{{ rev.date }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">No reviews yet. Be the first to leave feedback!</p>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-5">
+        <div class="cm-card p-4">
+          <h5 class="fw-bold mb-2">Leave a Review</h5>
+          {% if current_user %}
+            <form method="post" action="{{ url_for('add_review', photographer_id=photographer.photographer_id) }}">
+              <div class="mb-3">
+                <label for="reviewRating" class="form-label small fw-semibold">Rating</label>
+                <select id="reviewRating" name="rating" class="form-select">
+                  <option value="5">5 Stars — Exceptional</option>
+                  <option value="4">4 Stars — Great</option>
+                  <option value="3">3 Stars — Good</option>
+                  <option value="2">2 Stars — Fair</option>
+                  <option value="1">1 Star — Needs Improvement</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="reviewComment" class="form-label small fw-semibold">Your Experience</label>
+                <textarea id="reviewComment" name="comment" rows="3" class="form-control" minlength="5" placeholder="Share how your session went..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-dark-cm btn-sm">Submit Review</button>
+            </form>
+          {% else %}
+            <p class="small text-muted mb-3">Please sign in to leave a verified client review.</p>
+            <a href="{{ url_for('login', next=request.full_path) }}" class="btn btn-outline-dark btn-sm">Sign In to Review</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

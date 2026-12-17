@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Book Architecture Shoot' if booking_mode == 'architecture' else 'Book a Photography Session' }} — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <!-- Separate Booking Type Switcher -->
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+      <div>
+        <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">
+          {{ 'Architecture & Heritage Property Shoot' if booking_mode == 'architecture' else 'Personal & Event Photography Session' }}
+        </span>
+        <h1 class="fw-bold mb-1">
+          {{ 'Book Architecture Photography' if booking_mode == 'architecture' else 'Book a Photographer Session' }}
+        </h1>
+        <p class="text-muted mb-0">
+          {% if booking_mode == 'architecture' %}
+            Dedicated reservation flow for Villas, Heritage Mandapams, Temples, Resorts &amp; Interiors with property-specific packages and payment breakdown.
+          {% else %}
+            Dedicated reservation flow for Weddings, Portraits, Fashion, Commercial &amp; Family ceremonies with live slot locking and payment options.
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="btn-group shadow-sm" role="group" aria-label="Booking type switch">
+        <a href="{{ url_for('booking') }}" class="btn {{ 'btn-gold' if booking_mode != 'architecture' else 'btn-outline-dark' }} px-3">
+          <i class="bi bi-camera me-1"></i>Photographer Booking
+        </a>
+        <a href="{{ url_for('booking_architecture') }}" class="btn {{ 'btn-gold' if booking_mode == 'architecture' else 'btn-outline-dark' }} px-3">
+          <i class="bi bi-building me-1"></i>Architecture Booking
+        </a>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('booking_architecture') if booking_mode == 'architecture' else url_for('booking') }}" class="needs-validation" novalidate>
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="cm-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">
+              1. {{ 'Client & Property Details' if booking_mode == 'architecture' else 'Client & Event Details' }}
+            </h5>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="customerName" class="form-label small fw-semibold">Client Name</label>
+                <input type="text" id="customerName" name="customer_name" class="form-control" value="{{ form_data.get('customer_name', current_user.full_name) }}" required>
+              </div>
+              <div class="col-md-4">
+                <label for="customerEmail" class="form-label small fw-semibold">Email</label>
+                <input type="email" id="customerEmail" name="customer_email" class="form-control" value="{{ form_data.get('customer_email', current_user.email) }}" required>
+              </div>
+              <div class="col-md-4">
+                <label for="customerPhone" class="form-label small fw-semibold">Phone</label>
+                <input type="tel" id="customerPhone" name="customer_phone" class="form-control" value="{{ form_data.get('customer_phone', current_user.phone) }}" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="photographerSelect" class="form-label small fw-semibold">
+                  {{ 'Architecture Specialist (30 Available)' if booking_mode == 'architecture' else 'Selected Photographer' }}
+                </label>
+                <select id="photographerSelect" name="photographer_id" class="form-select" required>
+                  {% for p in photographers %}
+                    <option value="{{ p.photographer_id }}" {% if selected_photographer and p.photographer_id == selected_photographer.photographer_id %}selected{% endif %}>
+                      {{ p.name }} — {{ p.specialization }} ({{ p.location }}) · &#8377;{{ p.base_price|inr }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="eventType" class="form-label small fw-semibold">
+                  {{ 'Architecture Property / Project Type' if booking_mode == 'architecture' else 'Photography Event Type' }}
+                </label>
+                <select id="eventType" name="event_type" class="form-select" required>
+                  {% for et in event_type_choices %}
+                    <option value="{{ et }}" {% if (form_data.get('event_type') or (selected_photographer.specialization if selected_photographer and booking_mode != 'architecture' else '')) == et %}selected{% endif %}>
+                      {{ et }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="eventDate" class="form-label small fw-semibold">Shoot Date</label>
+                <input type="date" id="eventDate" name="event_date" class="form-control" value="{{ preselected_date }}" required>
+                <div id="slotAvailabilityHint" class="small text-muted mt-1">Checking photographer availability...</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="timeSlotSelect" class="form-label small fw-semibold">Preferred Time Slot</label>
+                <select id="timeSlotSelect" name="time_slot" class="form-select" required>
+                  {% for ts in time_slots %}
+                    <option value="{{ ts }}" {% if preselected_slot == ts %}selected{% endif %}>{{ ts }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label for="eventLocation" class="form-label small fw-semibold">
+                  {{ 'Property / Site Address (AP / TG Location)' if booking_mode == 'architecture' else 'Event Location / Venue Address' }}
+                </label>
+                <input type="text" id="eventLocation" name="event_location" class="form-control" value="{{ form_data.get('event_location', '') }}" placeholder="{{ 'e.g. Jubilee Hills Villa No. 14, Hyderabad, TG' if booking_mode == 'architecture' else 'e.g. Ramoji Convention Hall, Hyderabad / Kadapa, AP' }}" required>
+                <div class="invalid-feedback">Please provide the venue or property location.</div>
+              </div>
+
+              <div class="col-12">
+                <label for="bookingNotes" class="form-label small fw-semibold">
+                  {{ 'Property Area (Sq.ft), Elevations & Shot Requirements (Optional)' if booking_mode == 'architecture' else 'Special Requests / Ritual & Shot List (Optional)' }}
+                </label>
+                <textarea id="bookingNotes" name="notes" rows="2" class="form-control" placeholder="{{ 'e.g. 4,500 sq.ft villa, twilight courtyard shot, elevation perspectives...' if booking_mode == 'architecture' else 'Traditional Muhurtham timings, Panchekattu portraits, lighting preferences...' }}">{{ form_data.get('notes', '') }}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Package Selection -->
+          <div class="cm-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">
+              2. {{ 'Select Architecture Package & Pricing' if booking_mode == 'architecture' else 'Select Photography Package & Pricing' }}
+            </h5>
+            <div id="packageOptionsContainer" class="row g-3">
+              {% if selected_photographer %}
+                {% for pkg in selected_photographer.packages %}
+                  {% set is_sel = (preselected_pkg == pkg.name) or (not preselected_pkg and loop.first) %}
+                  <div class="col-md-4">
+                    <label class="package-card d-block h-100 {% if is_sel %}selected{% endif %}">
+                      <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="package_name" value="{{ pkg.name }}" data-price="{{ pkg.price }}" {% if is_sel %}checked{% endif %} required>
+                          <span class="fw-bold ms-1">{{ pkg.name }}</span>
+                        </div>
+                        <span class="fw-bold">&#8377;{{ pkg.price|inr }}</span>
+                      </div>
+                      <div class="small text-muted mb-1"><i class="bi bi-clock me-1"></i>{{ pkg.duration_hours }} Hours</div>
+                      <div class="small fw-medium text-secondary mb-1">{{ pkg.deliverables }}</div>
+                      <div class="small text-muted">{{ pkg.description }}</div>
+                    </label>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Money & Payment Details -->
+          <div class="cm-card p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-currency-rupee me-1 text-warning"></i>3. Money &amp; Payment Options</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Payment Schedule</label>
+                <div class="d-flex flex-column gap-2">
+                  <label class="border rounded-3 p-2 px-3 d-flex align-items-center justify-content-between cursor-pointer">
+                    <span>
+                      <input class="form-check-input me-2" type="radio" name="payment_plan" value="advance_30" {% if form_data.get('payment_plan', 'advance_30') == 'advance_30' %}checked{% endif %}>
+                      <span class="fw-semibold small">30% Booking Advance Now</span>
+                    </span>
+                    <span class="badge bg-warning-subtle text-dark">70% on Shoot Day</span>
+                  </label>
+                  <label class="border rounded-3 p-2 px-3 d-flex align-items-center justify-content-between cursor-pointer">
+                    <span>
+                      <input class="form-check-input me-2" type="radio" name="payment_plan" value="full_100" {% if form_data.get('payment_plan') == 'full_100' %}checked{% endif %}>
+                      <span class="fw-semibold small">100% Full Payment</span>
+                    </span>
+                    <span class="badge bg-success-subtle text-success">Zero Balance Due</span>
+                  </label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="paymentMethodSelect" class="form-label small fw-semibold">Preferred Payment Method</label>
+                <select id="paymentMethodSelect" name="payment_method" class="form-select">
+                  {% for pm in payment_methods %}
+                    <option value="{{ pm }}" {% if form_data.get('payment_method') == pm %}selected{% endif %}>{{ pm }}</option>
+                  {% endfor %}
+                </select>
+                <div class="form-text small">Booking amount &amp; balance are logged clearly on your confirmation receipt.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Money & Booking Summary -->
+        <div class="col-lg-4">
+          <div class="cm-card p-4 sticky-top" style="top: 5.5rem;">
+            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+              <h5 class="fw-bold mb-0">Booking &amp; Money Summary</h5>
+              <span class="badge {{ 'bg-dark text-warning' if booking_mode == 'architecture' else 'bg-warning text-dark' }}">
+                {{ 'Architecture' if booking_mode == 'architecture' else 'Photography' }}
+              </span>
+            </div>
+            <dl class="row small mb-3">
+              <dt class="col-5 text-muted">Specialist</dt>
+              <dd class="col-7 fw-semibold text-end" id="summaryPhotographer">{{ selected_photographer.name if selected_photographer else '—' }}</dd>
+
+              <dt class="col-5 text-muted">Shoot Date</dt>
+              <dd class="col-7 fw-semibold text-end" id="summaryDate">{{ preselected_date }}</dd>
+
+              <dt class="col-5 text-muted">Time Slot</dt>
+              <dd class="col-7 fw-semibold text-end" id="summarySlot">{{ preselected_slot }}</dd>
+
+              <dt class="col-5 text-muted">Package</dt>
+              <dd class="col-7 fw-semibold text-end" id="summaryPackage">
+                {{ selected_photographer.packages[0].name if selected_photographer and selected_photographer.packages else 'Package' }}
+              </dd>
+
+              <dt class="col-5 text-muted">Payment Method</dt>
+              <dd class="col-7 fw-semibold text-end" id="summaryPaymentMethod">{{ payment_methods[0] }}</dd>
+            </dl>
+
+            <div class="p-3 rounded-3 bg-light border mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small text-muted">Total Package Amount</span>
+                <span class="fw-bold fs-5" id="summaryPrice">
+                  &#8377;{{ (selected_photographer.base_price if selected_photographer else 0)|inr }}
+                </span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-1 small">
+                <span class="text-success fw-semibold">Payable Today (<span id="summaryPayPercent">30%</span>)</span>
+                <span class="fw-bold text-success" id="summaryDueNow">&#8377;0</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center small">
+                <span class="text-muted">Balance on Shoot Day</span>
+                <span class="fw-semibold" id="summaryBalance">&#8377;0</span>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-gold py-2">
+                <i class="bi bi-check2-circle me-1"></i>
+                {{ 'Confirm Architecture Booking' if booking_mode == 'architecture' else 'Confirm Photographer Booking' }}
+              </button>
+              <a href="{{ url_for('photographers', category='Architecture') if booking_mode == 'architecture' else url_for('photographers') }}" class="btn btn-outline-secondary btn-sm">
+                Back to Directory
+              </a>
+            </div>
+            <p class="small text-muted mt-3 mb-0">
+              <i class="bi bi-shield-lock me-1"></i>Authoritative pricing &amp; conflict checks are verified server-side.
+            </p>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+{% endblock %}

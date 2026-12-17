@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Photographers &amp; Availability — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <div class="dashboard-header d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+      <div>
+        <span class="small text-warning text-uppercase fw-bold" style="letter-spacing: 0.08em;">Roster &amp; Schedules</span>
+        <h1 class="fw-bold mb-1">Manage Photographers</h1>
+        <p class="mb-0 text-light opacity-75 small">Add or edit photographer profiles and control slot-level availability.</p>
+      </div>
+      <ul class="nav admin-nav-pills gap-2">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_dashboard') }}">Overview</a></li>
+        <li class="nav-item"><a class="nav-link active" href="{{ url_for('manage_photographers') }}">Photographers &amp; Availability</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('manage_bookings') }}">Manage Bookings</a></li>
+      </ul>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <!-- Add New Photographer -->
+      <div class="col-lg-5">
+        <div class="admin-panel-card h-100">
+          <div class="admin-panel-header">
+            <h5 class="fw-bold mb-0"><i class="bi bi-person-plus me-2 text-warning"></i>Add New Photographer</h5>
+          </div>
+          <div class="p-4">
+            <form method="post" action="{{ url_for('manage_photographers') }}" class="needs-validation" novalidate>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Full Name</label>
+                <input type="text" name="name" class="form-control" placeholder="e.g. Clara Beaumont" required>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">City / Location</label>
+                  <input type="text" name="location" class="form-control" placeholder="e.g. Austin, TX" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Specialization</label>
+                  <select name="specialization" class="form-select" required>
+                    {% for cat in categories %}
+                      <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Experience (Years)</label>
+                  <input type="number" name="experience_years" class="form-control" min="1" max="50" value="5" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Base Package Price (&#8377;)</label>
+                  <input type="number" name="base_price" class="form-control" min="5000" step="5000" value="255000" required>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Biography</label>
+                <textarea name="bio" rows="3" class="form-control" minlength="10" placeholder="Photography background, lighting style, and coverage focus..." required></textarea>
+              </div>
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="addFeatured" name="featured">
+                <label class="form-check-label small" for="addFeatured">Feature on Home Page</label>
+              </div>
+              <button type="submit" class="btn btn-gold w-100">Create Photographer Profile</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Availability Schedule Manager -->
+      <div class="col-lg-7">
+        <div class="admin-panel-card h-100">
+          <div class="admin-panel-header">
+            <h5 class="fw-bold mb-0"><i class="bi bi-calendar-range me-2 text-warning"></i>Manage Photographer Availability</h5>
+            <form method="get" action="{{ url_for('manage_photographers') }}" class="d-flex gap-2">
+              <select name="availability_for" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for p in all_photographers %}
+                  <option value="{{ p.photographer_id }}" {% if p.photographer_id == selected_pid %}selected{% endif %}>
+                    {{ p.name }} ({{ p.specialization }})
+                  </option>
+                {% endfor %}
+              </select>
+            </form>
+          </div>
+          <div class="p-3">
+            <div class="table-responsive">
+              <table class="table table-sm admin-table mb-0">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    {% for ts in time_slots %}
+                      <th>{{ ts }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for day in availability %}
+                    <tr>
+                      <td class="fw-semibold small">{{ day.date }}</td>
+                      {% for slot in day.slots %}
+                        <td>
+                          {% if slot.booking_id %}
+                            <span class="badge bg-primary-subtle text-primary">Booked ({{ slot.booking_id }})</span>
+                          {% else %}
+                            <form method="post" action="{{ url_for('admin_update_availability') }}" class="d-inline">
+                              <input type="hidden" name="photographer_id" value="{{ selected_pid }}">
+                              <input type="hidden" name="slot_date" value="{{ day.date }}">
+                              <input type="hidden" name="time_slot" value="{{ slot.time_slot }}">
+                              <input type="hidden" name="is_available" value="{{ '0' if slot.is_available else '1' }}">
+                              <button type="submit" class="btn btn-sm py-0 px-2 {{ 'btn-outline-success' if slot.is_available else 'btn-outline-secondary' }}">
+                                {{ 'Available (Block)' if slot.is_available else 'Blocked (Open)' }}
+                              </button>
+                            </form>
+                          {% endif %}
+                        </td>
+                      {% endfor %}
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Photographer & Architecture Directory Table -->
+    <div class="admin-panel-card">
+      <div class="admin-panel-header">
+        <h5 class="fw-bold mb-0">
+          {{ 'Architecture Specialists' if roster_filter == 'Architecture' else ('Photographers Roster' if roster_filter == 'Photography' else 'All Photographers & Architectures') }} ({{ photographers|length }})
+        </h5>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('manage_photographers', roster='All') }}" class="btn btn-sm {{ 'btn-dark-cm' if roster_filter == 'All' else 'btn-outline-secondary' }}">All ({{ total_roster }})</a>
+          <a href="{{ url_for('manage_photographers', roster='Photography') }}" class="btn btn-sm {{ 'btn-gold' if roster_filter == 'Photography' else 'btn-outline-dark' }}">Photographers ({{ photo_count }})</a>
+          <a href="{{ url_for('manage_photographers', roster='Architecture') }}" class="btn btn-sm {{ 'btn-gold' if roster_filter == 'Architecture' else 'btn-outline-dark' }}">Architectures ({{ arch_count }})</a>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table admin-table mb-0">
+          <thead>
+            <tr>
+              <th>Photographer</th>
+              <th>Specialization</th>
+              <th>Location</th>
+              <th>Base Price</th>
+              <th>Availability</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in photographers %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img src="{{ p|face_url }}" alt="{{ p.name }}" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover; object-position: center 20%;">
+                    <div>
+                      <div class="fw-semibold">{{ p.name }}</div>
+                      <div class="small text-muted">{{ p.experience_years }} yrs &middot; Rating {{ p.rating }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="spec-pill">{{ p.specialization }}</span></td>
+                <td>{{ p.location }}</td>
+                <td class="fw-semibold">&#8377;{{ p.base_price|inr }}</td>
+                <td>
+                  {% if p.is_available %}
+                    <span class="badge bg-success-subtle text-success">Active</span>
+                  {% else %}
+                    <span class="badge bg-danger-subtle text-danger">Paused</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#editPhotogModal{{ p.photographer_id }}">
+                      Edit
+                    </button>
+                    <form method="post" action="{{ url_for('delete_photographer', photographer_id=p.photographer_id) }}" onsubmit="return confirm('Delete {{ p.name }} permanently?');">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                  </div>
+
+                  <!-- Edit Modal -->
+                  <div class="modal fade" id="editPhotogModal{{ p.photographer_id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog">
+                      <div class="modal-content">
+                        <form method="post" action="{{ url_for('edit_photographer', photographer_id=p.photographer_id) }}">
+                          <div class="modal-header">
+                            <h5 class="modal-title fw-bold">Edit {{ p.name }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                          </div>
+                          <div class="modal-body">
+                            <div class="mb-2">
+                              <label class="form-label small fw-semibold">Name</label>
+                              <input type="text" name="name" class="form-control" value="{{ p.name }}" required>
+                            </div>
+                            <div class="row g-2 mb-2">
+                              <div class="col-6">
+                                <label class="form-label small fw-semibold">Location</label>
+                                <input type="text" name="location" class="form-control" value="{{ p.location }}" required>
+                              </div>
+                              <div class="col-6">
+                                <label class="form-label small fw-semibold">Specialization</label>
+                                <select name="specialization" class="form-select">
+                                  {% for cat in categories %}
+                                    <option value="{{ cat }}" {% if cat == p.specialization %}selected{% endif %}>{{ cat }}</option>
+                                  {% endfor %}
+                                </select>
+                              </div>
+                            </div>
+                            <div class="row g-2 mb-2">
+                              <div class="col-6">
+                                <label class="form-label small fw-semibold">Experience (Yrs)</label>
+                                <input type="number" name="experience_years" class="form-control" value="{{ p.experience_years }}" required>
+                              </div>
+                              <div class="col-6">
+                                <label class="form-label small fw-semibold">Base Price (&#8377;)</label>
+                                <input type="number" name="base_price" class="form-control" value="{{ p.base_price }}" required>
+                              </div>
+                            </div>
+                            <div class="mb-2">
+                              <label class="form-label small fw-semibold">Bio</label>
+                              <textarea name="bio" rows="3" class="form-control" required>{{ p.bio }}</textarea>
+                            </div>
+                            <div class="d-flex gap-3 mt-2">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="featured" id="feat{{ p.photographer_id }}" {% if p.featured %}checked{% endif %}>
+                                <label class="form-check-label small" for="feat{{ p.photographer_id }}">Featured</label>
+                              </div>
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="is_available" id="avail{{ p.photographer_id }}" {% if p.is_available %}checked{% endif %}>
+                                <label class="form-check-label small" for="avail{{ p.photographer_id }}">Accepting Bookings</label>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-gold btn-sm">Save Changes</button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

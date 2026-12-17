@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="gFam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#463529"/>
+      <stop offset="60%" stop-color="#8b6b4c"/>
+      <stop offset="100%" stop-color="#d8b892"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#gFam)"/>
+  <circle cx="315" cy="215" r="46" fill="#fff3e2" fill-opacity="0.82"/>
+  <circle cx="435" cy="225" r="42" fill="#ffe6c7" fill-opacity="0.82"/>
+  <circle cx="375" cy="275" r="28" fill="#ffd9a6" fill-opacity="0.9"/>
+  <path d="M235 410 C245 320 495 320 515 410 Z" fill="#fff3e2" fill-opacity="0.28"/>
+  <text x="400" y="472" text-anchor="middle" font-family="Georgia, serif" font-size="27" fill="#fffaf2" letter-spacing="4">MATERNITY &amp; FAMILY</text>
+</svg>

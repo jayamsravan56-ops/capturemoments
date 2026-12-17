@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="gPor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171922"/>
+      <stop offset="100%" stop-color="#3c4154"/>
+    </linearGradient>
+    <radialGradient id="keyLight" cx="48%" cy="36%" r="48%">
+      <stop offset="0%" stop-color="#f5c98a" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#171922" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#gPor)"/>
+  <rect width="800" height="560" fill="url(#keyLight)"/>
+  <circle cx="400" cy="210" r="68" fill="#f2d6b3" fill-opacity="0.88"/>
+  <path d="M275 430 C275 335 330 295 400 295 C470 295 525 335 525 430 Z" fill="#c89b3c" fill-opacity="0.82"/>
+  <rect x="210" y="75" width="380" height="410" rx="14" fill="none" stroke="#e5c78b" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="400" y="468" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#ffffff" letter-spacing="4">PORTRAIT STUDIO</text>
+</svg>

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}About Us — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center g-5 mb-5">
+      <div class="col-lg-6">
+        <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Our Story &amp; Platform</span>
+        <h1 class="display-5 fw-bold mb-3">Connecting Discerning Clients With Master Visual Storytellers</h1>
+        <p class="lead text-secondary">
+          CaptureMoments eliminates the guesswork of hiring a professional photographer by combining transparent package pricing, real-time calendar verification, and cloud-grade reliability.
+        </p>
+        <p class="text-muted">
+          Whether you are planning an intimate destination wedding, an executive studio portrait session, or a commercial campaign launch, our platform ensures every slot is reserved without double-booking conflicts and every milestone is confirmed automatically.
+        </p>
+        <div class="d-flex gap-2 mt-4">
+          <a href="{{ url_for('photographers') }}" class="btn btn-gold">Explore Photographers</a>
+          <a href="{{ url_for('contact') }}" class="btn btn-outline-dark rounded-3">Contact Us</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <img src="{{ url_for('static', filename='images/real/fashion.jpg') }}" alt="CaptureMoments Editorial Studio" class="img-fluid rounded-4 shadow" style="height: 360px; width: 100%; object-fit: cover;">
+      </div>
+    </div>
+
+    <div class="cm-card p-4 p-lg-5">
+      <h3 class="fw-bold mb-3">Cloud Architecture &amp; Dual-Mode Engineering</h3>
+      <p class="text-muted mb-4">
+        CaptureMoments is engineered with Python Flask and Boto3 to run seamlessly both locally during development and in production on Amazon Web Services.
+      </p>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h6 class="fw-bold"><i class="bi bi-database me-2 text-warning"></i>Amazon DynamoDB / SQLite</h6>
+          <p class="small text-muted mb-0">Stores Users, Photographers, Bookings, and Availability schedules with atomic slot locking to prevent duplicate reservations.</p>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold"><i class="bi bi-bell me-2 text-warning"></i>Amazon SNS Notifications</h6>
+          <p class="small text-muted mb-0">Dispatches automated email notifications whenever bookings are created, confirmed, cancelled, or updated.</p>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold"><i class="bi bi-activity me-2 text-warning"></i>IAM, EC2 &amp; CloudWatch</h6>
+          <p class="small text-muted mb-0">Runs under Gunicorn on EC2 using least-privilege IAM instance roles and streams logs and metrics to CloudWatch.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

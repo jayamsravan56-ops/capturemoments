@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="mb-4">
+      <span class="text-uppercase small fw-bold" style="color: var(--cm-gold-dark); letter-spacing: 0.08em;">Account Settings</span>
+      <h1 class="fw-bold mb-1">My Profile</h1>
+      <p class="text-muted">Manage your personal details, security credentials, and booking history.</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Personal Info -->
+      <div class="col-lg-6">
+        <div class="cm-card p-4 h-100">
+          <h5 class="fw-bold mb-3">Personal Information</h5>
+          <form method="post" action="{{ url_for('profile') }}" class="needs-validation" novalidate>
+            <input type="hidden" name="action" value="update_info">
+            <div class="mb-3">
+              <label for="profileName" class="form-label small fw-semibold">Full Name</label>
+              <input type="text" id="profileName" name="full_name" class="form-control" value="{{ current_user.full_name }}" minlength="2" required>
+            </div>
+            <div class="mb-3">
+              <label for="profileEmail" class="form-label small fw-semibold">Email Address</label>
+              <input type="email" id="profileEmail" class="form-control" value="{{ current_user.email }}" disabled>
+              <div class="form-text">Email address serves as your unique account identifier.</div>
+            </div>
+            <div class="mb-3">
+              <label for="profilePhone" class="form-label small fw-semibold">Phone Number</label>
+              <input type="tel" id="profilePhone" name="phone" class="form-control" value="{{ current_user.phone }}" required>
+            </div>
+            <button type="submit" class="btn btn-gold">Save Changes</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="col-lg-6">
+        <div class="cm-card p-4 h-100">
+          <h5 class="fw-bold mb-3">Change Password</h5>
+          <form id="changePasswordForm" method="post" action="{{ url_for('profile') }}" class="needs-validation" novalidate>
+            <input type="hidden" name="action" value="change_password">
+            <div class="mb-3">
+              <label for="currentPassword" class="form-label small fw-semibold">Current Password</label>
+              <div class="input-group">
+                <input type="password" id="currentPassword" name="current_password" class="form-control" required>
+                <button type="button" class="btn btn-outline-secondary" data-toggle-password="currentPassword"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="newPassword" class="form-label small fw-semibold">New Password</label>
+              <div class="input-group">
+                <input type="password" id="newPassword" name="new_password" class="form-control" minlength="8" required>
+                <button type="button" class="btn btn-outline-secondary" data-toggle-password="newPassword"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="confirmNewPassword" class="form-label small fw-semibold">Confirm New Password</label>
+              <div class="input-group">
+                <input type="password" id="confirmNewPassword" name="confirm_password" class="form-control" minlength="8" required>
+                <button type="button" class="btn btn-outline-secondary" data-toggle-password="confirmNewPassword"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-dark-cm">Update Password</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Booking History Summary -->
+      <div class="col-12">
+        <div class="admin-panel-card">
+          <div class="admin-panel-header">
+            <h5 class="fw-bold mb-0">Booking History ({{ bookings|length }})</h5>
+            <a href="{{ url_for('my_bookings') }}" class="btn btn-sm btn-outline-dark">Manage Bookings</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Photographer</th>
+                  <th>Event</th>
+                  <th>Date &amp; Slot</th>
+                  <th>Package</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in bookings %}
+                  <tr>
+                    <td class="fw-semibold">{{ b.booking_id }}</td>
+                    <td>{{ b.photographer_name }}</td>
+                    <td>{{ b.event_type }}</td>
+                    <td>{{ b.event_date }}<br><span class="small text-muted">{{ b.time_slot }}</span></td>
+                    <td>{{ b.package_name }}</td>
+                    <td class="fw-semibold">&#8377;{{ b.total_price|inr }}</td>
+                    <td><span class="status-badge status-{{ b.status }}">{{ b.status }}</span></td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="7" class="text-center text-muted py-4">No bookings found yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

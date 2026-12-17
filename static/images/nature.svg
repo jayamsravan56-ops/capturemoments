@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="gNat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b3a4b"/>
+      <stop offset="55%" stop-color="#2f6659"/>
+      <stop offset="100%" stop-color="#0b1f23"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#gNat)"/>
+  <circle cx="590" cy="140" r="54" fill="#f9d88b" fill-opacity="0.82"/>
+  <polygon points="80,430 290,190 480,430" fill="#183f3a" stroke="#8fc1a9" stroke-opacity="0.4" stroke-width="2"/>
+  <polygon points="310,430 520,165 730,430" fill="#102b28" stroke="#a6d6bd" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="400" y="490" text-anchor="middle" font-family="Georgia, serif" font-size="27" fill="#e9f5f0" letter-spacing="4">WILDLIFE &amp; NATURE</text>
+</svg>
